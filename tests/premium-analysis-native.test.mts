@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import React from "react";
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import type { PremiumAnalysisProps } from "@folioma/shared-types";
+import { analysisContext, analysisFees, analysisCompositions } from "./fixtures/premium-analysis.mts";
+
+test("native tools compute fees, select portfolios, simulate an ETF and clear private views after denial", async () => {
+  await mkdir(".context", { recursive: true });
+  const outfile=resolve(".context/premium-native-tests.mjs");
+  await build({stdin:{contents:`export { PremiumAnalysis } from './apps/mobile/src/components/PremiumAnalysis';`,resolveDir:process.cwd()},outfile,bundle:true,format:"esm",platform:"node",packages:"external",plugins:[{name:"native-controls",setup(builder){builder.onResolve({filter:/^react-native$/},()=>({path:"native",namespace:"fixture"}));builder.onLoad({filter:/.*/,namespace:"fixture"},()=>({contents:`export const View='View',Text='Text',ScrollView='ScrollView',Pressable='Pressable',TextInput='TextInput',Switch='Switch';export const StyleSheet={create:x=>x};export const Linking={openURL:async()=>{}};`}));}}]});
+  const {PremiumAnalysis}=await import(pathToFileURL(outfile).href) as {PremiumAnalysis:React.ComponentType<PremiumAnalysisProps>};
+  let denied=false,reads=0;
+  const props:PremiumAnalysisProps={premium:true,scopeKey:"user1",initialPortfolioId:"1",load:async()=>{reads++;if(denied)throw Object.assign(new Error("forbidden"),{status:403});return structuredClone(analysisContext);},loadFees:async()=>analysisFees,loadCompositions:async()=>analysisCompositions,onUpgrade(){}};
+  let panel!:ReactTestRenderer;
+  await act(async()=>{panel=create(React.createElement(PremiumAnalysis,props));});
+  const text=()=>panel.root.findAllByType("Text" as React.ElementType).flatMap(node=>node.children.filter(child=>typeof child==="string")).join(" ");
+  const button=(title:string)=>panel.root.findAllByType("Pressable" as React.ElementType).find(node=>node.props.accessibilityLabel===title || node.findAllByType("Text" as React.ElementType).some(item=>item.children.join("")===title))!;
+  assert.match(text(),/2,75/);
+  await act(async()=>button("Vue consolidée").props.onPress());
+  await act(async()=>button("Portefeuilles à analyser").props.onPress());
+  await act(async()=>panel.root.findByProps({accessibilityLabel:"Analyser Compte-titres"}).props.onValueChange(true));
+  assert.match(text(),/1 700,00/);assert.match(text(),/Non documenté/);
+  await act(async()=>button("Tester un ETF").props.onPress());
+  await act(async()=>button("Amundi PEA Monde · DCAM").props.onPress());
+  await act(async()=>button("iShares Core MSCI World · IE00B4L5Y983").props.onPress());
+  assert.match(text(),/Absente des données connues/);
+  await act(async()=>panel.root.findByProps({accessibilityLabel:"Montant hypothétique (€)"}).props.onChangeText("0"));assert.match(text(),/Saisissez un montant positif/);
+  denied=true;await act(async()=>button("Actualiser").props.onPress());assert.match(text(),/Votre accès Premium a expiré/);assert.ok(!text().includes("Mon PEA"));
+  await act(async()=>panel.update(React.createElement(PremiumAnalysis,{...props,premium:false,scopeKey:"free"})));assert.match(text(),/Exemple illustratif/);assert.equal(reads,2);
+  await act(async()=>panel.unmount());
+});

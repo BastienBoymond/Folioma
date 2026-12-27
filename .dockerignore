@@ -1,0 +1,19 @@
+# Build context of deploy/docker/Dockerfile: sources only, never secrets.
+.git
+**/node_modules
+**/.env
+**/.env.*
+**/dist
+**/.next
+**/out
+**/*.tsbuildinfo
+.claude
+.conductor
+.context
+assets
+docs
+tests
+apps/mobile/*
+!apps/mobile/package.json
+# Referenced by the root tsconfig.json, which Vite reads while building the marketing site.
+!apps/mobile/tsconfig.json

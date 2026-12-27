@@ -1,0 +1,98 @@
+import { test, expect } from "@playwright/test";
+import { treemapFixture } from "./treemap.fixture";
+
+test.use({ hasTouch: true });
+
+test("secondary currency keeps main amounts, updates details and groups, and persists without changing other views", async ({ page }) => {
+  const { errors } = await treemapFixture(page);
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Treemap", exact: true }).click();
+  const secondary = page.getByLabel("Devise secondaire", { exact: true });
+  await expect(secondary).toHaveValue("");
+  await expect(secondary.locator('option[value="EUR"]')).toHaveCount(0);
+  const areas = await page.locator(".treemap-cell > rect").evaluateAll(rects => rects.map(r => [r.getAttribute("width"), r.getAttribute("height"), r.getAttribute("fill")]));
+  await secondary.selectOption("USD");
+  const world = page.getByRole("button", { name: /^MSCI World ETF ·/ });
+  await expect(world).toContainText("900,00");
+  await expect(world).toContainText("1 035,00");
+  expect(await page.locator(".treemap-cell > rect").evaluateAll(rects => rects.map(r => [r.getAttribute("width"), r.getAttribute("height"), r.getAttribute("fill")]))).toEqual(areas);
+  await world.hover();
+  const tip = page.locator(".treemap-tooltip");
+  await expect(tip).toHaveClass(/visible/);
+  await expect(tip.locator(".tip-secondary")).toHaveCount(4);
+  await expect(tip).toContainText("103,50");
+  await expect(tip).toContainText("207,00");
+  await expect(tip).toHaveCSS("opacity", "1");
+  await page.screenshot({ path: ".context/secondary-currency-desktop.png", fullPage: true });
+  await world.click();
+  const details = page.locator(".modal-in").filter({ has: page.getByRole("heading", { name: "MSCI World ETF", exact: true }) });
+  await expect(details.locator(".secondary-amount")).toContainText(["1 035,00", "1 035,00", "+207,00"]);
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page.getByRole("button", { name: "Par catégorie", exact: true }).click();
+  const group = page.getByRole("button", { name: /^Actions US ·/ });
+  await expect(group).toHaveAttribute("aria-label", /1 000,00.*1 150,00.*USD/);
+  await group.click();
+  await expect(page.locator(".treemap-drilldown .secondary-amount")).toContainText("1 150,00");
+  await page.reload();
+  await expect(secondary).toHaveValue("USD");
+  await secondary.selectOption("GBP");
+  await expect(page.getByRole("button", { name: /^Actions US ·/ })).toHaveAttribute("aria-label", /800,00.*GBP/);
+  await page.getByRole("button", { name: "Portefeuille", exact: true }).click();
+  await expect(page.locator(".portfolio-table")).toBeVisible();
+  await expect(page.locator(".portfolio-table .secondary-amount")).toHaveCount(0);
+  await page.getByRole("button", { name: "Treemap", exact: true }).click();
+  await page.getByLabel("Devise principale", { exact: true }).selectOption("GBP");
+  await expect(secondary).toHaveValue("");
+  expect(await page.evaluate(() => localStorage.getItem("folioma_secondary_currency"))).toBeNull();
+  await secondary.selectOption("USD");
+  await secondary.selectOption("");
+  await page.reload();
+  await expect(secondary).toHaveValue("");
+  expect(errors).toEqual([]);
+});
+
+test("missing secondary rates preserve the main value and stale-rate notices", async ({ page }) => {
+  const { state, errors } = await treemapFixture(page);
+  state.rates = { EUR: 1, GBP: 0.8 };
+  state.rateStatus = "stale";
+  await page.clock.install();
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Treemap", exact: true }).click();
+  await page.getByLabel("Devise secondaire", { exact: true }).selectOption("USD");
+  const world = page.getByRole("button", { name: /^MSCI World ETF ·/ });
+  await expect(world).toHaveAttribute("aria-label", /900,00.*Indisponible USD/);
+  await expect(page.getByRole("status")).toContainText("Taux de change anciens");
+  await world.hover();
+  await expect(page.locator(".treemap-tooltip .tip-price")).toContainText("900,00");
+  await expect(page.locator(".treemap-tooltip .tip-secondary").first()).toHaveText("Indisponible USD");
+  state.rates.USD = 1.2;
+  state.rateStatus = "fresh";
+  await page.clock.fastForward(65_000);
+  await expect(world).toHaveAttribute("aria-label", /900,00.*1 080,00.*USD/);
+  expect(errors).toEqual([]);
+});
+
+test("narrow public shares keep viewer currencies separate and expose small-tile amounts on tap", async ({ page }) => {
+  const { errors } = await treemapFixture(page, false);
+  await page.addInitScript(() => {
+    localStorage.setItem("folioma_display_currency", "GBP");
+    localStorage.setItem("folioma_secondary_currency", "USD");
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/share?token=fixture");
+  await expect(page.getByLabel("Devise principale", { exact: true })).toHaveValue("EUR");
+  await expect(page.getByLabel("Devise secondaire", { exact: true })).toHaveValue("");
+  await page.getByLabel("Devise secondaire", { exact: true }).selectOption("GBP");
+  const nvidia = page.getByRole("button", { name: /^NVIDIA ·/ });
+  await expect(nvidia).toHaveAttribute("aria-label", /120,00.*96,00.*GBP/);
+  await nvidia.tap();
+  await expect(page.locator(".treemap-tooltip")).toHaveClass(/visible/);
+  await expect(page.locator(".treemap-tooltip")).toContainText("96,00");
+  await expect(page.locator(".treemap-tooltip")).toHaveCSS("opacity", "1");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: ".context/secondary-currency-narrow.png", fullPage: true });
+  await page.getByLabel("Devise principale", { exact: true }).selectOption("GBP");
+  await expect(page.getByLabel("Devise secondaire", { exact: true })).toHaveValue("");
+  expect(await page.evaluate(() => [localStorage.getItem("folioma_display_currency"), localStorage.getItem("folioma_secondary_currency")])).toEqual(["GBP", "USD"]);
+  expect(errors).toEqual([]);
+});

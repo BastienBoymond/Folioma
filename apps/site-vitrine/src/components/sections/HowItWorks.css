@@ -1,0 +1,133 @@
+.steps__wrap {
+  position: relative;
+}
+
+.steps__rail {
+  display: none;
+}
+
+.steps__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.steps__grid::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 20px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--accent-hi), rgba(233, 69, 96, 0.15));
+}
+
+.step {
+  position: relative;
+  padding: 24px 24px 24px 60px;
+  overflow: hidden;
+}
+
+.step::after {
+  content: attr(data-step);
+  position: absolute;
+  right: 16px;
+  bottom: -14px;
+  font-size: 5rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.045);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.step__badge,
+.steps__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--grad-accent);
+  box-shadow: 0 0 0 4px var(--bg), 0 8px 20px -6px rgba(233, 69, 96, 0.6);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.step__badge {
+  position: absolute;
+  top: 24px;
+  left: 0;
+}
+
+.step__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(233, 69, 96, 0.12);
+  color: var(--accent-hi);
+}
+
+.step h3 {
+  margin-top: 16px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.step > p {
+  margin-top: 8px;
+  max-width: 34ch;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+@media (min-width: 768px) {
+  .steps__rail {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+    height: 40px;
+    margin-bottom: -20px;
+  }
+  .steps__line {
+    position: absolute;
+    top: 50%;
+    left: calc(100% / 6);
+    right: calc(100% / 6);
+    height: 2px;
+    margin-top: -1px;
+    background: linear-gradient(90deg, var(--accent-hi), var(--accent));
+    transform-origin: left;
+  }
+  .steps__badge {
+    position: relative;
+    z-index: 1;
+  }
+  .steps__grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .steps__grid::before,
+  .step__badge {
+    display: none;
+  }
+  .step {
+    min-height: 220px;
+    padding: 44px 28px 28px;
+  }
+  .step > p {
+    max-width: none;
+  }
+}

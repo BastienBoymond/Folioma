@@ -1,0 +1,17 @@
+drizzle/migrate.sql
+drizzle/0001_multi_device_refresh_tokens.sql
+drizzle/0002_ai_analyses.sql
+drizzle/0003_dividends.sql
+src/migrations/001-create-normalized-tables.sql
+drizzle/0010_shared_portfolios.sql
+drizzle/0011_simulation_goals.sql
+drizzle/0012_dismissed_contributions.sql
+drizzle/0013_stock_sectors.sql
+drizzle/0014_dividend_dashboard.sql
+drizzle/0015_purchase_currency_and_market_cache.sql
+drizzle/0016_manual_assets.sql
+drizzle/0017_integrations.sql
+drizzle/0018_analytics.sql
+drizzle/0019_anonymous_page_views.sql
+drizzle/0020_analytics_cta_label.sql
+drizzle/0021_contribution_plan.sql

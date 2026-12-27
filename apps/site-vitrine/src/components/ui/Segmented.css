@@ -1,0 +1,72 @@
+.segmented {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  --x: 0px;
+  --w: 0px;
+}
+
+.segmented__thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--w);
+  transform: translateX(var(--x));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform var(--dur-slow) var(--ease-out), width var(--dur-slow) var(--ease-out);
+  pointer-events: none;
+}
+
+.segmented__btn {
+  position: relative;
+  z-index: 1;
+  min-height: 32px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+  transition: color var(--dur-base);
+}
+
+.segmented__btn[data-active="true"] {
+  color: var(--text);
+}
+
+.segmented--sm .segmented__btn {
+  min-height: 26px;
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 0.75rem;
+}
+
+.segmented--sm {
+  padding: 3px;
+}
+
+.segmented--sm .segmented__thumb {
+  top: 3px;
+  bottom: 3px;
+}
+
+@media (pointer: coarse) {
+  .segmented--md .segmented__btn {
+    min-height: 40px;
+  }
+}
+
+@media (hover: hover) {
+  .segmented__btn:hover {
+    color: var(--text);
+  }
+}

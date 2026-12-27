@@ -1,0 +1,18 @@
+export const ERR = {
+  PORTFOLIO_NOT_FOUND: "Portefeuille introuvable",
+  STOCK_NOT_FOUND: "Action introuvable",
+  PORTFOLIO_EMPTY: "Portefeuille vide",
+  QUOTES_FAILED: "Impossible de récupérer les cotations",
+  PREMIUM_REQUIRED: "Abonnement premium requis pour plusieurs portefeuilles",
+  TOKEN_REQUIRED: "Token requis",
+  TOKEN_INVALID: "Token invalide",
+  ARTICLES_FETCH_FAILED: "Impossible de récupérer les articles",
+  AI_SUMMARY_FAILED: "Impossible de générer le résumé IA",
+  AI_NOT_CONFIGURED: "Le service IA n'est pas configuré",
+  DIVIDENDS_FETCH_FAILED: "Impossible de récupérer les données de dividende",
+  DIVIDENDS_NOT_AVAILABLE: "Pas de données de dividende pour ce code",
+  SHARE_NOT_FOUND: "Lien de partage introuvable",
+  SHARE_EXPIRED: "Ce lien de partage a expiré",
+  GOAL_NOT_FOUND: "Objectif introuvable",
+  CONTRIBUTION_NOT_FOUND: "Enregistrement de versement introuvable",
+} as const;

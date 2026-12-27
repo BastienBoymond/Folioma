@@ -1,0 +1,39 @@
+.treemap {
+  display: block;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  overflow: visible;
+}
+
+.treemap-cell {
+  outline: none;
+}
+
+.treemap-cell[role="button"] {
+  cursor: pointer;
+}
+
+.treemap__bg {
+  transition: fill var(--dur-slow), stroke var(--dur-fast);
+}
+
+.treemap__hl {
+  transition: opacity var(--dur-fast);
+  pointer-events: none;
+}
+
+.treemap__label {
+  pointer-events: none;
+  user-select: none;
+  transition: fill var(--dur-slow);
+}
+
+.treemap-cell:focus-visible .treemap__bg {
+  stroke: var(--accent-hi);
+  stroke-width: 2;
+}
+
+.treemap-cell--flash .treemap__label {
+  fill: #fff;
+  transition: none;
+}

@@ -1,0 +1,58 @@
+:root {
+  --bg: #0a0a1a;
+  --bg-2: #121224;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-2: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #f2f3f7;
+  --text-2: #8892a4;
+  --accent: #e94560;
+  --accent-hi: #ff6b8a;
+  --accent-deep: #b4255a;
+  --violet: #6450dc;
+  --up: #2ecc71;
+  --down: #e74c3c;
+  --app-surface: #16213e;
+
+  --grad-accent: linear-gradient(135deg, #ff6b8a 0%, #e94560 55%, #b4255a 100%);
+  --grad-text: linear-gradient(92deg, #fff 0%, #ffb3c1 35%, #ff6b8a 70%, #e94560 100%);
+  --glow-accent: 0 0 0 1px rgba(233, 69, 96, 0.4), 0 8px 24px -6px rgba(233, 69, 96, 0.55), 0 20px 50px -12px rgba(233, 69, 96, 0.35);
+  --shadow-1: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --shadow-2: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 64px -16px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05);
+
+  --font-sans: "Inter Variable", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-h1: clamp(2.3rem, 1.2rem + 4.6vw, 4.5rem);
+  --fs-h2: clamp(1.75rem, 1.1rem + 2.4vw, 3rem);
+  --fs-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.125rem);
+  --fs-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.125rem);
+
+  --section-y: clamp(64px, 10vw, 128px);
+  --gutter: clamp(16px, 4vw, 32px);
+  --container: 1200px;
+  --nav-h: 64px;
+  --sticky-h: 72px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 350ms;
+
+  --z-grain: 5;
+  --z-sticky: 900;
+  --z-nav: 1000;
+  --z-tooltip: 1050;
+  --z-drawer: 1200;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --nav-h: 56px;
+  }
+}

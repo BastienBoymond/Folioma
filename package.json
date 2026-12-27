@@ -1,0 +1,41 @@
+{
+  "name": "folioma",
+  "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "workspaces": [
+    "libs/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:libs": "npm run build -w @folioma/shared-types && npm run build -w @folioma/crypto-crawler && npm run build -w @folioma/core && npm run build -w @folioma/market-data && npm run build -w @folioma/api-client && npm run build -w @folioma/bank-sync && npm run build -w @folioma/portfolio-manager && npm run build -w @folioma/history-manager",
+    "build:backend": "npm run build -w @folioma/backend",
+    "build": "npm run build:libs && npm run build:backend",
+    "dev:backend": "npm run dev -w @folioma/backend",
+    "dev:vitrine": "npm run dev -w @folioma/site-vitrine",
+    "build:vitrine": "npm run build -w @folioma/site-vitrine",
+    "dev:web": "npm run dev -w @folioma/web",
+    "build:web": "npm run build -w @folioma/web",
+    "start:mobile": "npm run start -w @folioma/mobile",
+    "android": "npm run android -w @folioma/mobile",
+    "ios": "npm run ios -w @folioma/mobile",
+    "build:android": "node scripts/gradlew.js assembleDebug",
+    "build:android:release": "node scripts/gradlew.js assembleRelease",
+    "install:android": "node scripts/gradlew.js installDebug",
+    "install:android:release": "node scripts/gradlew.js installRelease",
+    "test:dividends": "npm run build:libs && node --test libs/core/tests/dividends.test.mjs libs/core/tests/share-distributions.test.mjs && node --import tsx --test apps/backend/tests/dividend-*.test.mjs",
+    "test": "npm run build:libs && tsx --test --test-concurrency=1 tests/*.test.mts",
+    "test:web": "playwright test",
+    "test:vitrine": "playwright test --config playwright.vitrine.config.ts",
+    "test:db:prepare": "tsx scripts/prepare-test-db.mts",
+    "check:etf-sources": "npm run build:libs && tsx scripts/check-etf-sources.mts",
+    "integrations:check": "tsx scripts/check-integrations.mts",
+    "typecheck": "npm run build:libs && tsc --noEmit -p apps/backend/tsconfig.json && tsc --noEmit -p apps/web/tsconfig.json && tsc --noEmit -p apps/mobile/tsconfig.json && tsc --noEmit -p apps/site-vitrine/tsconfig.json",
+    "test:analytics:web": "playwright test --config playwright.analytics.config.ts",
+    "test:vitrine:static": "playwright test --config playwright.vitrine-static.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  },
+  "packageManager": "npm@10.9.2"
+}

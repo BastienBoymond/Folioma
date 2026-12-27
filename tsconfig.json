@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "references": [
+    { "path": "libs/shared-types" },
+    { "path": "libs/core" },
+    { "path": "libs/crypto-crawler" },
+    { "path": "libs/portfolio-manager" },
+    { "path": "libs/history-manager" },
+    { "path": "apps/backend" },
+    { "path": "apps/mobile" }
+  ]
+}

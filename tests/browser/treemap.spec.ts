@@ -1,0 +1,88 @@
+import { test, expect } from "@playwright/test";
+import { treemapFixture } from "./treemap.fixture";
+
+test.use({ hasTouch: true });
+
+test("category and sector views support keyboard drill-down, stock details and remembered grouping", async ({ page }) => {
+  const { errors } = await treemapFixture(page);
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Treemap", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Par position", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".treemap-cell")).toHaveCount(6);
+  await page.getByRole("button", { name: "Par catégorie", exact: true }).click();
+  await expect(page.locator(".treemap-cell")).toHaveCount(5);
+  const us = page.getByRole("button", { name: /^Actions US · 2 positions/ });
+  await expect(us).toContainText("1 000,00");
+  await page.screenshot({ path: ".context/treemap-categories.png", fullPage: true });
+  await us.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Actions US", exact: true })).toBeVisible();
+  await expect(page.locator(".treemap-cell")).toHaveCount(2);
+  await page.getByRole("button", { name: "NVIDIA", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "NVIDIA", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Fermer", exact: true }).click();
+  await page.getByRole("button", { name: "Retour aux catégories", exact: true }).click();
+  await page.getByRole("button", { name: "Par secteur", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Or · 1 position/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Industrie · 1 position/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^ETF · 1 position/ })).toBeVisible();
+  await page.screenshot({ path: ".context/treemap-sectors.png", fullPage: true });
+  await page.getByRole("button", { name: /^Or · 1 position/ }).click();
+  await expect(page.getByRole("button", { name: "iShares Physical Gold", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Retour aux secteurs", exact: true }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Par secteur", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
+});
+
+test("refresh preserves a group, filters and portfolios clear selection, and P&L remains available", async ({ page }) => {
+  const { state, errors } = await treemapFixture(page);
+  await page.clock.install();
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Treemap", exact: true }).click();
+  await page.getByRole("button", { name: "Par catégorie", exact: true }).click();
+  await page.getByRole("button", { name: /^Actions US ·/ }).click();
+  state.multiplier = 2;
+  await page.clock.fastForward(6 * 60 * 1000);
+  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await expect(page.locator(".treemap-drilldown")).toContainText("2 000,00");
+  await expect(page.getByRole("heading", { name: "Actions US", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Filtre : Tous", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Retour aux catégories", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Crypto ·/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Actions France ·/ }).click();
+  state.holdings = state.holdings.filter(stock => stock.code !== "AIR");
+  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Retour aux catégories", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Actions France ·/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Filtre : Actions", exact: true }).click();
+  await page.getByRole("button", { name: /^Crypto ·/ }).click();
+  await page.locator("aside select").first().selectOption("2");
+  await expect(page.getByRole("button", { name: "Retour aux catégories", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Mode : Jour", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Crypto ·/ })).toHaveAttribute("aria-label", /P&L/);
+  await page.locator("aside select").nth(1).selectOption("USD");
+  await expect(page.getByRole("button", { name: /^Crypto ·/ })).toHaveAttribute("aria-label", /1 495,00/);
+  state.holdings = [];
+  await page.getByRole("button", { name: "Actualiser", exact: true }).click();
+  await expect(page.getByText("Aucun actif dans le portefeuille", { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("public share starts with positions, works on narrow screens and reports unavailable returns", async ({ page }) => {
+  const { state, errors } = await treemapFixture(page, false);
+  state.stale = true;
+  await page.addInitScript(() => localStorage.setItem("folioma_treemap_grouping", "category"));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/share?token=fixture");
+  await expect(page.getByRole("button", { name: "Par position", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Par secteur", exact: true }).click();
+  const technology = page.getByRole("button", { name: /^Technologie ·/ });
+  await expect(technology).toHaveAttribute("aria-label", /Jour indisponible/);
+  await technology.tap();
+  await expect(page.getByRole("button", { name: "Retour aux secteurs", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Retour aux secteurs", exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: ".context/treemap-mobile-web.png", fullPage: true });
+  expect(errors).toEqual([]);
+});

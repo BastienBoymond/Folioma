@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false
+  },
+  "include": ["src/**/*.ts"],
+  "references": [
+    { "path": "../../libs/shared-types" },
+    { "path": "../../libs/core" },
+    { "path": "../../libs/crypto-crawler" },
+    { "path": "../../libs/portfolio-manager" },
+    { "path": "../../libs/history-manager" },
+    { "path": "../../libs/market-data" }
+  ]
+}

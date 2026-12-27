@@ -1,0 +1,26 @@
+node_modules/
+dist/
+tsconfig.tsbuildinfo
+.claude
+.next/
+out/
+
+# Mobile - build artifacts only
+apps/mobile/android/.gradle/
+apps/mobile/android/app/build/
+apps/mobile/android/build/
+apps/mobile/android/local.properties
+apps/mobile/ios/build/
+apps/mobile/ios/Pods/
+*.apk
+*.aab
+*.ipa
+
+# Release keystore (NEVER commit)
+*.keystore
+!apps/mobile/android/app/debug.keystore
+
+# Environment
+.env
+.env.*
+!.env.example
